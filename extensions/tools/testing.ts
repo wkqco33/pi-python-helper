@@ -3,7 +3,8 @@ import { basename } from 'node:path';
 import { failure, result } from '../../src/core/result.ts';
 import { runCommand } from '../../src/core/runner.ts';
 import { pytestCommand } from '../../src/build/commands.ts';
-import { changedPaths, listTestFiles } from '../../src/build/discover.ts';
+import { listTestFiles } from '../../src/build/discover.ts';
+import { collectGitChanges } from '../../src/core/git.ts';
 import { diagnoseFailure, refineWithDeclarations } from '../../src/build/failure.ts';
 import { parsePytestOutput } from '../../src/build/pytest.ts';
 import { selectTests, type TestImportMap } from '../../src/build/selection.ts';
@@ -88,10 +89,19 @@ export function registerTestingTools(pi: Pi): void {
         const root = (await resolveProjectRoot(ctx.cwd, params.path)) ?? ctx.cwd;
         let changed = params.changedPaths ?? [];
         let changedSource = 'argument';
-        if (!changed.length) {
-          const discovered = await changedPaths(root, signal);
+        if (params.changedPaths === undefined) {
+          const discovered = await collectGitChanges(root, signal);
+          if (!discovered.ok)
+            return text(
+              failure(
+                ctx.cwd,
+                started,
+                `Unable to collect Git changes (${discovered.reason}). Supply changedPaths explicitly or retry.`,
+                'GIT_CHANGES_UNAVAILABLE',
+              ),
+            );
           changed = discovered.paths;
-          changedSource = discovered.source === 'git' ? 'git' : (discovered.error ?? 'none');
+          changedSource = 'git';
         }
         const testFiles = params.testFiles ?? (await listTestFiles(root));
         const testImports = params.testFiles

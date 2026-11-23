@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chmod, mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { runLocalCommand, setTransport, type CommandTransport } from 'pi-helper-core';
 import {
   resolveInterpreter,
   resolveProjectInterpreter,
@@ -286,6 +287,65 @@ test('runScanProject reports which interpreter produced the payload', async (t) 
     assert.equal(scan.interpreterOrigin, 'path');
     assert.equal(scan.interpreter, interpreter);
   } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('a cancelled interpreter lookup does not poison future probes', async (t) => {
+  if (!(await resolveInterpreter(process.cwd())))
+    return t.skip('no Python 3 interpreter available');
+  const root = await mkdtemp(join(tmpdir(), 'py-interp-cancel-'));
+  try {
+    assert.equal(await resolveInterpreter(root, AbortSignal.abort()), undefined);
+    assert.ok(await resolveInterpreter(root));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('remote scanner carries its source and request over stdin and probes each target', async (t) => {
+  if (!(await resolveInterpreter(process.cwd())))
+    return t.skip('no Python 3 interpreter available');
+  const root = await createProject();
+  await writeFile(
+    join(root, 'json.py'),
+    'raise RuntimeError("project module shadowed the standard library")\n',
+  );
+  const localRoot = join(dirname(root), 'unmapped local project 경로');
+  let probes = 0;
+  const newTarget = (): CommandTransport => ({
+    id: 'fake-target',
+    mapCwd(cwd) {
+      assert.equal(cwd, localRoot);
+      return root;
+    },
+    exec(spec) {
+      if (spec.stdin) {
+        assert.equal(spec.args[0], '-c');
+        const frame = JSON.parse(spec.stdin);
+        assert.equal(frame.request.root, '.');
+        assert.match(frame.source, /def scan_imports/);
+      } else {
+        probes += 1;
+      }
+      return runLocalCommand(spec.executable, spec.args, spec);
+    },
+  });
+  try {
+    setTransport(newTarget());
+    const request = { root: localRoot, mode: 'imports' } as const;
+    const scan = await runScanProject(localRoot, request);
+    assert.equal(scan.ok, true, scan.message ?? 'remote scanner failed');
+    assert.ok(scan.payload?.imports?.files.some((file) => file.path === 'src/demo_pkg/frame.py'));
+    const initialProbes = probes;
+    assert.ok(initialProbes > 0);
+    assert.equal((await runScanProject(localRoot, request)).ok, true);
+    assert.equal(probes, initialProbes);
+    setTransport(newTarget()); // different connection with the same display id
+    assert.equal((await runScanProject(localRoot, request)).ok, true);
+    assert.ok(probes > initialProbes);
+  } finally {
+    setTransport(null);
     await rm(root, { recursive: true, force: true });
   }
 });

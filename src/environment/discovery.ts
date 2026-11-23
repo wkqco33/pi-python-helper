@@ -1,12 +1,7 @@
 import { type Diagnostic, warn } from '../core/result.ts';
 import { runCommand } from '../core/runner.ts';
 import { findProjectRoot, findVenvDir, isFile } from '../project/root.ts';
-import {
-  type EnvironmentSection,
-  type LockPackage,
-  resolveProjectInterpreter,
-  runScanProject,
-} from '../project/scanner.ts';
+import { type EnvironmentSection, type LockPackage, runScanProject } from '../project/scanner.ts';
 import { inspectTools, type ToolAvailability } from './tools.ts';
 
 export interface PythonEnvironment {
@@ -68,21 +63,12 @@ export async function detectPythonEnvironment(
 
   let python: EnvironmentSection | undefined;
   let lockPackages: LockPackage[] = [];
-  const resolved = await resolveProjectInterpreter(scanRoot, cwd, signal);
-  const interpreter = resolved.interpreter;
-  if (interpreter) {
-    const scan = await runScanProject(
-      cwd,
-      { root: scanRoot, mode: 'environment,manifest' },
-      signal,
-    );
-    if (scan.ok) {
-      python = scan.payload?.environment;
-      lockPackages = scan.payload?.lock?.packages ?? [];
-    } else if (scan.message) {
-      warnings.push(warn(scan.code ?? 'SCANNER_FAILED', scan.message));
-    }
-  } else {
+  const scan = await runScanProject(cwd, { root: scanRoot, mode: 'environment,manifest' }, signal);
+  const interpreter = scan.interpreter;
+  if (scan.ok) {
+    python = scan.payload?.environment;
+    lockPackages = scan.payload?.lock?.packages ?? [];
+  } else if (scan.code === 'PYTHON_NOT_FOUND') {
     warnings.push(
       warn(
         'PYTHON_NOT_FOUND',
@@ -90,6 +76,8 @@ export async function detectPythonEnvironment(
       ),
     );
     suggestions.push('Install Python 3.11 or newer so pyproject.toml and uv.lock can be parsed.');
+  } else if (scan.message) {
+    warnings.push(warn(scan.code ?? 'SCANNER_FAILED', scan.message));
   }
 
   if (!projectRoot) {
@@ -181,7 +169,7 @@ export async function detectPythonEnvironment(
 
   return {
     interpreter,
-    interpreterOrigin: resolved.origin,
+    interpreterOrigin: scan.interpreterOrigin ?? 'path',
     python,
     projectRoot,
     venvDir,

@@ -86,6 +86,9 @@ test('py_tdd_checkpoint reads git changes from the targeted project', async () =
       { cwd: project },
     );
     await writeFile(source, 'def parse():\n    return 2\n');
+    await run('git', ['add', 'src/app/parser.py'], { cwd: project });
+    const untracked = 'src/app/new module.py';
+    await writeFile(join(project, untracked), 'def fresh():\n    return 3\n');
 
     const tools = loadExtension();
     const tool = tools.get('py_tdd_checkpoint');
@@ -95,8 +98,8 @@ test('py_tdd_checkpoint reads git changes from the targeted project', async () =
     ).details as { data: { changedPaths: string[]; source: string } };
     // If git ran in the session directory instead of the project, no change
     // would be found and the checkpoint would pass vacuously.
-    assert.deepEqual(details.data.changedPaths, ['src/app/parser.py']);
-    assert.equal(details.data.source, 'git diff');
+    assert.deepEqual(new Set(details.data.changedPaths), new Set(['src/app/parser.py', untracked]));
+    assert.equal(details.data.source, 'git');
   } finally {
     await rm(session, { recursive: true, force: true });
   }

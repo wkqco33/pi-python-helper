@@ -7,6 +7,17 @@ does not guarantee a stable public tool schema.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-23
+
+### Changed
+
+- Git으로 발견한 변경의 `py_tdd_checkpoint.data.source` 값이 `git`으로 바뀝니다.
+
+### Fixed
+
+- 스테이징·미스테이징·미추적 파일을 함께 확인하고 Git 조회가 실패하면 검증 근거 부족으로 처리합니다.
+- Python 인터프리터 탐지 결과를 실행 대상별로 저장하고, 원격 스캐너와 요청 데이터는 표준 입력으로 전송합니다.
+
 ## [0.4.3] - 2026-09-21
 
 ### Fixed

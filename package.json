@@ -1,6 +1,6 @@
 {
   "name": "pi-python-helper",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "description": "Python (uv) development tools for the pi coding agent",
   "type": "module",
   "keywords": [
@@ -71,6 +71,6 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "pi-helper-core": "^0.1.2"
+    "pi-helper-core": "^0.1.5"
   }
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { runCommand } from '../src/core/runner.ts';
 import {
   HELPER_URL,
@@ -22,7 +23,7 @@ async function runHelper(
 ): Promise<{ code: number | null; stdout: string; stderr: string }> {
   const interpreter = await resolveInterpreter(process.cwd());
   assert.ok(interpreter, 'a Python 3 interpreter is required for this test');
-  const run = await runCommand(interpreter, [HELPER_URL.pathname, ...args], {
+  const run = await runCommand(interpreter, [fileURLToPath(HELPER_URL), ...args], {
     cwd: process.cwd(),
     timeoutMs: 30000,
     maxBytes: 512 * 1024,

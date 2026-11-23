@@ -65,16 +65,3 @@ export function pytestCommand(cwd: string, options: PytestOptions = {}): Command
   args.push(...(options.targets ?? []));
   return uvRun(cwd, ['pytest', ...args]);
 }
-
-export function gitDiffNames(cwd: string, args: string[] = ['--name-only']): CommandPreview {
-  return { executable: 'git', args: ['diff', ...args, 'HEAD'], cwd, risk: 'read' };
-}
-
-export function gitStatusPorcelain(cwd: string): CommandPreview {
-  return {
-    executable: 'git',
-    args: ['status', '--porcelain', '--untracked-files=all'],
-    cwd,
-    risk: 'read',
-  };
-}

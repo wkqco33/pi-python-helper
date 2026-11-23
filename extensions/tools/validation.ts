@@ -1,4 +1,5 @@
 import { Type } from 'typebox';
+import { collectGitChanges } from '../../src/core/git.ts';
 import { failure, result, warn } from '../../src/core/result.ts';
 import { runCommand } from '../../src/core/runner.ts';
 import { pytestCommand, uvLockCheck, uvSyncFrozen } from '../../src/build/commands.ts';
@@ -622,18 +623,19 @@ export function registerValidationTools(pi: Pi): void {
       const root = (await resolveProjectRoot(ctx.cwd, params.path)) ?? ctx.cwd;
       let changedPaths = params.changedPaths ?? [];
       let source = 'argument';
-      if (!changedPaths.length) {
-        const diff = await runCommand('git', ['diff', '--name-only', 'HEAD'], {
-          cwd: root,
-          signal,
-          timeoutMs: 10000,
-          maxBytes: 100_000,
-        });
-        changedPaths = diff.stdout
-          .split(/\r?\n/)
-          .map((line) => line.trim())
-          .filter(Boolean);
-        source = 'git diff';
+      if (params.changedPaths === undefined) {
+        const discovered = await collectGitChanges(root, signal);
+        if (!discovered.ok)
+          return text(
+            failure(
+              ctx.cwd,
+              started,
+              `Unable to collect Git changes (${discovered.reason}). Supply changedPaths explicitly or retry.`,
+              'GIT_CHANGES_UNAVAILABLE',
+            ),
+          );
+        changedPaths = discovered.paths;
+        source = 'git';
       }
       const checkpoint = checkTdd(changedPaths, params.testChangedPaths ?? []);
       return text(
