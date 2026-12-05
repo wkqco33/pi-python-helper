@@ -252,7 +252,7 @@ export function registerTestingTools(pi: Pi): void {
         if (!params.execute) {
           return text(
             result(ctx.cwd, started, {
-              ok: true,
+              ok: false,
               summary: 'pytest command preview generated; no test was executed.',
               data: { executed: false, command },
               evidence: [{ kind: 'command_preview', ...command }],

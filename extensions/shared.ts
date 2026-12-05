@@ -1,24 +1,12 @@
 import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-agent';
-import { open } from 'node:fs/promises';
+import { readTextIfExists as readTextIfExistsCore } from 'pi-helper-core';
 import { basename, dirname, join, resolve } from 'node:path';
 import { findProjectRoot, isDirectory, isFile } from '../src/project/root.ts';
 
 export type Pi = ExtensionAPI;
 export type Ctx = ExtensionContext;
 
-/**
- * Every tool returns JSON text plus the same object in `details`, so the UI can
- * render structured results while the model reads a single stable document.
- */
-export function text(value: unknown): {
-  content: { type: 'text'; text: string }[];
-  details: unknown;
-} {
-  return {
-    content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }],
-    details: value,
-  };
-}
+export { messageOf, toolText as text } from 'pi-helper-core';
 
 /**
  * Accept a project directory, a `pyproject.toml` path, or nothing (the current
@@ -50,25 +38,8 @@ export async function hasDirectory(path: string): Promise<boolean> {
  * The read is bounded because `setup.cfg` and `tox.ini` can be arbitrarily
  * large and only a section header is needed from them.
  */
-export async function readTextIfExists(
-  path: string,
-  maxBytes = 64 * 1024,
-): Promise<string | undefined> {
-  let handle;
-  try {
-    handle = await open(path, 'r');
-    const buffer = Buffer.alloc(maxBytes);
-    const { bytesRead } = await handle.read(buffer, 0, maxBytes, 0);
-    return buffer.subarray(0, bytesRead).toString('utf8');
-  } catch {
-    return undefined;
-  } finally {
-    await handle?.close().catch(() => undefined);
-  }
-}
-
-export function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+export function readTextIfExists(path: string, maxBytes = 64 * 1024): Promise<string | undefined> {
+  return readTextIfExistsCore(path, maxBytes);
 }
 
 /** INI files that can carry pytest configuration, in the order they are read. */

@@ -7,6 +7,11 @@ does not guarantee a stable public tool schema.
 
 ## [Unreleased]
 
+### Changed
+
+- `pi-helper-core`를 `^0.1.7`로 올리고, 로컬에 복사돼 있던 Git 변경 수집 shim과 `text`/`messageOf`/`readTextIfExists`/버전 읽기 구현을 core에서 가져옵니다.
+- 명령 미리보기(`py_test`, `py_sync`, `py_validation_bundle`)는 아무것도 실행하지 않으므로 `ok: false`를 반환합니다. 미리보기를 통과 결과로 읽지 않도록 `rust_*`와 같은 의미로 통일했습니다.
+
 ## [0.5.0] - 2026-11-23
 
 ### Changed

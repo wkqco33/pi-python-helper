@@ -80,7 +80,7 @@ export function registerValidationTools(pi: Pi): void {
         if (!params.execute) {
           return text(
             result(ctx.cwd, started, {
-              ok: true,
+              ok: false,
               summary: `${mode} command preview generated; nothing was executed.`,
               data: { executed: false, mode, extras, command, lockPresent },
               evidence: [{ kind: 'command_preview', ...command }],
@@ -324,7 +324,7 @@ export function registerValidationTools(pi: Pi): void {
         if (!params.execute) {
           return text(
             result(ctx.cwd, started, {
-              ok: true,
+              ok: false,
               summary: `Validation sequence preview generated (${[
                 lockPresent ? 'uv lock --check' : undefined,
                 'uv sync',
