@@ -10,10 +10,9 @@ import type { LockPackage, LockSection, ManifestSection } from './scanner.ts';
  */
 export function requiredDeclarationsFrom(
   manifest: ManifestSection | undefined,
-  defaultGroup = 'dev',
 ): { name: string; normalized: string; marker: string | null }[] {
   if (!manifest) return [];
-  const groups = [manifest.dependencies, manifest.dependencyGroups[defaultGroup] ?? []];
+  const groups = [manifest.dependencies, ...Object.values(manifest.dependencyGroups)];
   return groups.flatMap((list) =>
     list.map((dependency) => ({
       name: dependency.name,

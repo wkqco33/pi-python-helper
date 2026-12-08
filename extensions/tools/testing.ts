@@ -346,16 +346,6 @@ export function registerTestingTools(pi: Pi): void {
                     },
                   ]
                 : []),
-              ...(report.incomplete
-                ? [
-                    {
-                      code: 'INCOMPLETE_TEST_OUTPUT',
-                      message:
-                        'No pytest summary was found in the output; the run may have crashed during collection.',
-                      severity: 'warning' as const,
-                    },
-                  ]
-                : []),
             ],
             errors,
             suggestions: diagnosis?.suggestions ?? [],

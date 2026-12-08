@@ -151,7 +151,11 @@ export function registerValidationTools(pi: Pi): void {
                   ? []
                   : [
                       {
-                        code: 'LOCKFILE_OUT_OF_DATE',
+                        code:
+                          params.mode === 'check' &&
+                          /(?:offline|cache|failed to download|failed to fetch)/i.test(run.stderr)
+                            ? 'LOCKFILE_CHECK_OFFLINE'
+                            : 'LOCKFILE_OUT_OF_DATE',
                         message:
                           diagnosis?.summary ??
                           run.stderr.trim().slice(0, 500) ??
@@ -411,7 +415,7 @@ export function registerValidationTools(pi: Pi): void {
         const report = testRun ? parsePytestOutput(testRun.stdout, testRun.stderr) : undefined;
         const testPassed = Boolean(report && testRun?.code === 0 && !report.incomplete);
 
-        const scan = await runScanProject(ctx.cwd, { root, mode: 'manifest' }, signal);
+        const scan = manifestScan;
         const installed = await readInstalledDistributions(join(root, '.venv'));
         const conformance = compareInstalledConformance({
           lock: scan.payload?.lock,

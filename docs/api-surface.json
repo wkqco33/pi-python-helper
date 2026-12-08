@@ -2057,6 +2057,119 @@
           "required": false,
           "description": "Project directory to audit; defaults to the project root."
         }
+      },
+      "data": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "declared",
+            "optional": false,
+            "shape": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "pytestAsyncio",
+                  "optional": false,
+                  "shape": {
+                    "kind": "primitive",
+                    "name": "boolean"
+                  }
+                },
+                {
+                  "key": "pytestCov",
+                  "optional": false,
+                  "shape": {
+                    "kind": "primitive",
+                    "name": "boolean"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "findings",
+            "optional": false,
+            "shape": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "name": "unknown"
+              }
+            }
+          },
+          {
+            "key": "missingTestPaths",
+            "optional": false,
+            "shape": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "name": "unknown"
+              }
+            }
+          },
+          {
+            "key": "options",
+            "optional": false,
+            "shape": {
+              "kind": "object",
+              "fields": [
+                {
+                  "key": "markers",
+                  "optional": false,
+                  "shape": {
+                    "kind": "array",
+                    "items": {
+                      "kind": "primitive",
+                      "name": "unknown"
+                    }
+                  }
+                },
+                {
+                  "key": "testpaths",
+                  "optional": false,
+                  "shape": {
+                    "kind": "array",
+                    "items": {
+                      "kind": "primitive",
+                      "name": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "key": "sources",
+            "optional": false,
+            "shape": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "name": "string"
+              }
+            }
+          },
+          {
+            "key": "testFileCount",
+            "optional": false,
+            "shape": {
+              "kind": "primitive",
+              "name": "number"
+            }
+          },
+          {
+            "key": "unmarkedAsyncTests",
+            "optional": false,
+            "shape": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "name": "unknown"
+              }
+            }
+          }
+        ]
       }
     },
     "py_test_select": {
@@ -2353,7 +2466,8 @@
     },
     "py_validation_bundle": {
       "execute": false
-    }
+    },
+    "py_test_config": {}
   },
   "envelope": {
     "kind": "object",
@@ -2787,39 +2901,65 @@
               "key": "declared",
               "optional": true,
               "shape": {
-                "kind": "array",
-                "items": {
-                  "kind": "object",
-                  "fields": [
-                    {
-                      "key": "groups",
-                      "optional": false,
-                      "shape": {
-                        "kind": "array",
-                        "items": {
+                "kind": "union",
+                "options": [
+                  {
+                    "kind": "array",
+                    "items": {
+                      "kind": "object",
+                      "fields": [
+                        {
+                          "key": "groups",
+                          "optional": false,
+                          "shape": {
+                            "kind": "array",
+                            "items": {
+                              "kind": "primitive",
+                              "name": "string"
+                            }
+                          }
+                        },
+                        {
+                          "key": "name",
+                          "optional": false,
+                          "shape": {
+                            "kind": "primitive",
+                            "name": "string"
+                          }
+                        },
+                        {
+                          "key": "normalized",
+                          "optional": false,
+                          "shape": {
+                            "kind": "primitive",
+                            "name": "string"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "object",
+                    "fields": [
+                      {
+                        "key": "pytestAsyncio",
+                        "optional": false,
+                        "shape": {
                           "kind": "primitive",
-                          "name": "string"
+                          "name": "boolean"
+                        }
+                      },
+                      {
+                        "key": "pytestCov",
+                        "optional": false,
+                        "shape": {
+                          "kind": "primitive",
+                          "name": "boolean"
                         }
                       }
-                    },
-                    {
-                      "key": "name",
-                      "optional": false,
-                      "shape": {
-                        "kind": "primitive",
-                        "name": "string"
-                      }
-                    },
-                    {
-                      "key": "normalized",
-                      "optional": false,
-                      "shape": {
-                        "kind": "primitive",
-                        "name": "string"
-                      }
-                    }
-                  ]
-                }
+                    ]
+                  }
+                ]
               }
             },
             {
@@ -3030,6 +3170,17 @@
               "shape": {
                 "kind": "primitive",
                 "name": "boolean"
+              }
+            },
+            {
+              "key": "findings",
+              "optional": true,
+              "shape": {
+                "kind": "array",
+                "items": {
+                  "kind": "primitive",
+                  "name": "unknown"
+                }
               }
             },
             {
@@ -3298,6 +3449,17 @@
               }
             },
             {
+              "key": "missingTestPaths",
+              "optional": true,
+              "shape": {
+                "kind": "array",
+                "items": {
+                  "kind": "primitive",
+                  "name": "unknown"
+                }
+              }
+            },
+            {
               "key": "mode",
               "optional": true,
               "shape": {
@@ -3382,6 +3544,37 @@
               "shape": {
                 "kind": "primitive",
                 "name": "boolean"
+              }
+            },
+            {
+              "key": "options",
+              "optional": true,
+              "shape": {
+                "kind": "object",
+                "fields": [
+                  {
+                    "key": "markers",
+                    "optional": false,
+                    "shape": {
+                      "kind": "array",
+                      "items": {
+                        "kind": "primitive",
+                        "name": "unknown"
+                      }
+                    }
+                  },
+                  {
+                    "key": "testpaths",
+                    "optional": false,
+                    "shape": {
+                      "kind": "array",
+                      "items": {
+                        "kind": "primitive",
+                        "name": "string"
+                      }
+                    }
+                  }
+                ]
               }
             },
             {
@@ -3640,6 +3833,17 @@
               }
             },
             {
+              "key": "sources",
+              "optional": true,
+              "shape": {
+                "kind": "array",
+                "items": {
+                  "kind": "primitive",
+                  "name": "string"
+                }
+              }
+            },
+            {
               "key": "steps",
               "optional": true,
               "shape": {
@@ -3750,6 +3954,14 @@
                   "kind": "primitive",
                   "name": "string"
                 }
+              }
+            },
+            {
+              "key": "testFileCount",
+              "optional": true,
+              "shape": {
+                "kind": "primitive",
+                "name": "number"
               }
             },
             {
@@ -4013,6 +4225,17 @@
               "shape": {
                 "kind": "primitive",
                 "name": "number"
+              }
+            },
+            {
+              "key": "unmarkedAsyncTests",
+              "optional": true,
+              "shape": {
+                "kind": "array",
+                "items": {
+                  "kind": "primitive",
+                  "name": "unknown"
+                }
               }
             },
             {
@@ -4724,6 +4947,17 @@
                 }
               },
               {
+                "key": "sources",
+                "optional": true,
+                "shape": {
+                  "kind": "array",
+                  "items": {
+                    "kind": "primitive",
+                    "name": "string"
+                  }
+                }
+              },
+              {
                 "key": "steps",
                 "optional": true,
                 "shape": {
@@ -4743,6 +4977,14 @@
                     "kind": "primitive",
                     "name": "string"
                   }
+                }
+              },
+              {
+                "key": "unmarkedAsyncTests",
+                "optional": true,
+                "shape": {
+                  "kind": "primitive",
+                  "name": "number"
                 }
               },
               {

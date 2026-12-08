@@ -601,6 +601,33 @@ class ImportCollector(ast.NodeVisitor):
         for child in node.orelse:
             self.visit(child)
 
+    def visit_Try(self, node: ast.Try) -> None:
+        catches_import = any(
+            h.type is None
+            or (isinstance(h.type, ast.Name) and h.type.id in ("ImportError", "ModuleNotFoundError"))
+            or (
+                isinstance(h.type, ast.Tuple)
+                and any(
+                    isinstance(elt, ast.Name) and elt.id in ("ImportError", "ModuleNotFoundError")
+                    for elt in h.type.elts
+                )
+            )
+            for h in node.handlers
+        )
+        if catches_import:
+            self._guard_depth += 1
+        for child in node.body:
+            self.visit(child)
+        if catches_import:
+            self._guard_depth -= 1
+        for handler in node.handlers:
+            for child in handler.body:
+                self.visit(child)
+        for child in node.orelse:
+            self.visit(child)
+        for child in node.finalbody:
+            self.visit(child)
+
     def visit_Import(self, node: ast.Import) -> None:
         for alias in node.names:
             self._record(alias.name.split(".")[0])

@@ -136,9 +136,16 @@ export function diagnoseFailure(output: string): FailureDiagnosis {
     output,
     /(?:^|\n)\s*(?:sh: |bash: )?([A-Za-z0-9._+-]+): (?:command not found|No such file or directory)/,
   );
-  const missingExecutable = spawnFailure ?? commandNotFound;
+  const windowsNotFound = lastMatch(
+    output,
+    /'?([A-Za-z0-9._+-]+)'? is not recognized as an internal or external command/i,
+  );
+  const missingExecutable = spawnFailure ?? commandNotFound ?? windowsNotFound;
   const toolNotInstalled = (tool: string, matchedText: string): FailureDiagnosis => {
-    const noEntry = /No such file or directory/.test(output) || /command not found/.test(output);
+    const noEntry =
+      /No such file or directory/.test(output) ||
+      /command not found/.test(output) ||
+      /is not recognized as an internal or external command/i.test(output);
     return {
       kind: 'tool_not_installed',
       summary: noEntry
@@ -200,6 +207,10 @@ export function diagnoseFailure(output: string): FailureDiagnosis {
   consider(
     'tool_not_installed',
     /(?:^|\n)\s*(?:sh: |bash: )?([A-Za-z0-9._+-]+): (?:command not found|No such file or directory)/,
+  );
+  consider(
+    'tool_not_installed',
+    /'?([A-Za-z0-9._+-]+)'? is not recognized as an internal or external command/i,
   );
   consider('import_error', /ImportError: cannot import name '([^']+)' from '([^']+)'/);
   consider('syntax_error', /SyntaxError: (.+)/);

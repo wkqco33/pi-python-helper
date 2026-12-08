@@ -215,9 +215,9 @@ function collectLockDiagnostics(
     });
     collector.suggestions.push({
       message:
-        'Install the packaging library in the analysing interpreter to compare declared version constraints against uv.lock.',
+        'Ensure packaging is available in the project environment (e.g. via uv sync) to compare declared version constraints against uv.lock.',
       confidence: 'medium',
-      command: 'python3 -m pip install packaging',
+      command: 'uv sync --frozen --all-groups --all-extras',
     });
   }
 }

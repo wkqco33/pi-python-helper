@@ -7,6 +7,21 @@ does not guarantee a stable public tool schema.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-09
+
+### Changed
+
+- `py_project_inspect`의 `packaging` 누락 제안을 `pip install` 대신 `uv sync` 안내로 교체했습니다.
+- `py_validation_bundle`에서 중복되던 `manifest` 스캔 호출(2회 → 1회)을 제거했습니다.
+- `py_test_config` 반환 형태 스냅샷을 `docs/api-surface.json` 및 `docs/tools.md`에 포함했습니다.
+
+### Fixed
+
+- `py_sync(mode: "check")`에서 `--offline` 캐시/네트워크 부재 실패를 `LOCKFILE_CHECK_OFFLINE`으로 구분합니다.
+- `helpers/scan_project.py`가 `try/except ImportError` 블록 내 옵셔널 임포트를 `UNDECLARED_IMPORT`로 오탐하지 않도록 수정했습니다.
+- `requiredDeclarationsFrom`이 모든 `[dependency-groups]`를 검사하도록 확장하고, `py_test`의 `INCOMPLETE_TEST_OUTPUT` 중복 경고를 제거했습니다.
+- `diagnoseFailure`에 Windows cmd 미설치 명령 패턴을 추가했습니다.
+
 ## [0.6.0] - 2026-12-05
 
 ### Changed

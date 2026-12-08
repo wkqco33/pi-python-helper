@@ -66,6 +66,7 @@
 | `py_failure_diagnose` | `{"output":"============================= test session starts ==============================\ncollected 2 items…` |
 | `py_sync` | `{"mode":"check","execute":false}` |
 | `py_validation_bundle` | `{"execute":false}` |
+| `py_test_config` | `{}` |
 
 ## 도구 (Tools)
 
@@ -488,7 +489,19 @@ Audit pytest configuration against the declared plugins and the tests on disk, a
 - Use py_test_config when a test run reports fewer tests than expected, when async tests may be silently skipped, or before trusting a green run.
 - Use py_test_config after changing pyproject.toml, pytest.ini, or the test layout to confirm the configuration still matches the project.
 
-**반환 `data` 형태**: 캡처되지 않음
+**반환 `data` 형태**
+
+- `declared`: object
+  - `pytestAsyncio`: boolean
+  - `pytestCov`: boolean
+- `findings`: array<…>
+- `missingTestPaths`: array<…>
+- `options`: object
+  - `markers`: array<…>
+  - `testpaths`: array<string>
+- `sources`: array<string>
+- `testFileCount`: number
+- `unmarkedAsyncTests`: array<…>
 
 ### `py_test_select`
 

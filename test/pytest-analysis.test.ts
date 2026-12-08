@@ -288,3 +288,11 @@ test('an already-classified module failure is not overridden by a spawn error', 
   assert.equal(diagnosis.kind, 'module_not_found');
   assert.equal(diagnosis.missingModule, 'wconfig');
 });
+
+test('windows cmd missing executable is classified as tool_not_installed', () => {
+  const diagnosis = diagnoseFailure(
+    "'ruff' is not recognized as an internal or external command,\r\noperable program or batch file.",
+  );
+  assert.equal(diagnosis.kind, 'tool_not_installed');
+  assert.equal(diagnosis.missingTool, 'ruff');
+});

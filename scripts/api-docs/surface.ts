@@ -78,6 +78,7 @@ const CAPTURE_PARAMS: Record<string, Record<string, unknown>> = {
   py_failure_diagnose: { output: FAILURE_SAMPLE },
   py_sync: { mode: 'check', execute: false },
   py_validation_bundle: { execute: false },
+  py_test_config: {},
 };
 
 export function loadRegisteredTools(): Map<string, ToolLike> {
