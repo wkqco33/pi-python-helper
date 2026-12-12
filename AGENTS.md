@@ -1,5 +1,7 @@
 # 개발 가이드 (Development guide)
 
+글로벌 지침이나 루트 `AGENTS.md`보다 이 문서가 우선합니다(현재 세션의 사용자 직접 지시는 최우선).
+
 ## 적용 범위 (Scope)
 
 `pi-python-helper`는 uv 단일 지원을 전제로 한 범위 제한(bounded) Python 검사 및 명시적 옵트인 기반 명령 실행 도구를 제공하는 TypeScript 기반 pi 패키지입니다. Python이나 uv가 설치되어 있지 않은 환경에서도 확장 로드 시 예외를 던지지 않고 구조화된 오류를 반환해야 합니다.
@@ -66,10 +68,10 @@ echo '{"mode":"all","root":"."}' | python3 helpers/scan_project.py | python3 -m 
 - 새 도구는 `description`, `promptSnippet`, 그리고 도구 이름을 포함한 `promptGuidelines`를 가져야 합니다(테스트가 검사합니다).
 - 모든 파서, 정규화기, 안전 규칙, 순수 생성기 변경에 대해 단위 테스트를 작성하세요. `helpers/scan_project.py`의 계약을 바꾸면 `test/scanner-integration.test.ts`를 함께 갱신하세요. 환경 정합성 로직을 바꾸면 `test/conformance.test.ts`(순수 비교)와 `test/installed.test.ts`(파일시스템 리더)를 모두 갱신하세요. 정합성은 오탐이 발생하기 쉬운 영역이므로 마커 조건부 항목에 대한 회귀 테스트를 반드시 남기세요.
 
-커밋 전 반드시 `npm test`, `npm run typecheck`, `npm run check`를 실행하세요. Python이 없는 환경이라는 이유로 검증 강도를 약화하지 마세요. Python 해석기를 사용할 수 없을 때는 해당 테스트가 `t.skip()`으로 건너뛰어야 하며, 조용히 통과해서는 안 됩니다.
+커밋 전 반드시 `npm run check`(`test` + `typecheck` + `format:check` + `docs:check` + `pack-check`)를 실행하세요. Python이 없는 환경이라는 이유로 검증 강도를 약화하지 마세요. Python 해석기를 사용할 수 없을 때는 해당 테스트가 `t.skip()`으로 건너뛰어야 하며, 조용히 통과해서는 안 됩니다.
 
 `test/manual/e2e-uv.ts`는 실제 uv 프로젝트를 만들어 스캐너, pytest 파서, 실패 진단기, uv 커맨드 빌더를 함께 검증합니다. 이 중 하나를 변경하면 `npm run test:e2e`를 실행하세요. 이 스크립트는 `test/*.test.ts` 글롭 밖에 있으므로 `npm test`에 포함되지 않습니다.
 
 ## 커밋 규칙 (Commit rules)
 
-`feat:`, `fix:`, `test:`, `docs:`, `chore:` 등 명확한 목적의 Conventional Commits 형식을 사용하세요. `node_modules`, `.venv`, `__pycache__`, `*.pyc`, `.coverage`, 로그, 비밀 정보 및 인증 정보는 절대 커밋하지 마세요.
+영어 Conventional Commits 접두사(`feat:`, `fix:`, `test:`, `docs:`, `chore:` 등) + 한국어 설명 형식을 사용하세요. `node_modules`, `.venv`, `__pycache__`, `*.pyc`, `.coverage`, 로그, 비밀 정보 및 인증 정보는 절대 커밋하지 마세요.
